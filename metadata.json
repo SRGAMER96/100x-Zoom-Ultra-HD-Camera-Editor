@@ -1,0 +1,6 @@
+{
+  "name": "100X ZOOM PRO CAMERA",
+  "description": "DSLR-inspired professional camera web application with a 100x optical and digital zoom engine, manual hardware controls, video recording, gallery, and real-time image enhancement.",
+  "requestFramePermissions": ["camera", "microphone", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
