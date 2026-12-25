@@ -425,10 +425,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun openGallery() {
-        val intent = android.content.Intent(
-            android.content.Intent.ACTION_VIEW,
-            MediaStore.Images.Media.EXTERNAL_CONTENT_URI
-        ).apply { type = "image/*" }
+        val intent = android.content.Intent(android.content.Intent.ACTION_VIEW).apply {
+            setDataAndType(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, "image/*")
+        }
         try {
             startActivity(intent)
         } catch (_: Exception) {
