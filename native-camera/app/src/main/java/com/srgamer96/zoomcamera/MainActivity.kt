@@ -4,12 +4,10 @@ import android.Manifest
 import android.content.ContentValues
 import android.content.pm.PackageManager
 import android.graphics.Color
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.MediaStore
 import android.view.Gravity
-import android.view.View
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
@@ -42,6 +40,7 @@ import kotlin.math.exp
 import kotlin.math.ln
 
 class MainActivity : AppCompatActivity() {
+
     private lateinit var previewView: PreviewView
     private lateinit var zoomSlider: SeekBar
     private lateinit var zoomText: TextView
@@ -55,6 +54,7 @@ class MainActivity : AppCompatActivity() {
     private var imageCapture: ImageCapture? = null
     private var videoCapture: VideoCapture<Recorder>? = null
     private var recording: Recording? = null
+
     private var frontCamera = false
     private var videoMode = false
     private var maxZoomRatio = 1f
@@ -102,7 +102,6 @@ class MainActivity : AppCompatActivity() {
         val galleryButton = makeButton("GALLERY")
         galleryButton.setOnClickListener { openGallery() }
         header.addView(galleryButton)
-
         root.addView(header)
 
         val previewFrame = FrameLayout(this).apply {
@@ -119,6 +118,7 @@ class MainActivity : AppCompatActivity() {
                 FrameLayout.LayoutParams.MATCH_PARENT
             )
         )
+
         val liveTag = TextView(this).apply {
             text = "● LIVE CAMERA"
             textSize = 11f
@@ -132,6 +132,7 @@ class MainActivity : AppCompatActivity() {
             Gravity.TOP or Gravity.START
         ).apply { setMargins(dp(12), dp(12), 0, 0) }
         previewFrame.addView(liveTag, tagParams)
+
         root.addView(
             previewFrame,
             LinearLayout.LayoutParams(
@@ -145,6 +146,7 @@ class MainActivity : AppCompatActivity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
+
         zoomText = TextView(this).apply {
             text = "1.0X"
             textSize = 17f
@@ -153,6 +155,7 @@ class MainActivity : AppCompatActivity() {
             minWidth = dp(70)
         }
         zoomRow.addView(zoomText)
+
         zoomSlider = SeekBar(this).apply {
             max = 1000
             progress = 0
@@ -234,6 +237,7 @@ class MainActivity : AppCompatActivity() {
                 val ratio = exp(ln(maxZoomRatio.toDouble()) * progress / 1000.0).toFloat()
                 applyZoom(ratio)
             }
+
             override fun onStartTrackingTouch(seekBar: SeekBar?) = Unit
             override fun onStopTrackingTouch(seekBar: SeekBar?) = Unit
         })
@@ -269,9 +273,11 @@ class MainActivity : AppCompatActivity() {
 
         try {
             provider.unbindAll()
+
             val preview = Preview.Builder().build().also {
                 it.surfaceProvider = previewView.surfaceProvider
             }
+
             imageCapture = ImageCapture.Builder()
                 .setCaptureMode(ImageCapture.CAPTURE_MODE_MAXIMIZE_QUALITY)
                 .build()
@@ -298,8 +304,10 @@ class MainActivity : AppCompatActivity() {
                 maxZoomRatio = state.maxZoomRatio.coerceAtLeast(1f)
                 currentZoomRatio = state.zoomRatio
                 updateZoomLabel()
-                statusText.text = "READY • DEVICE ZOOM UP TO ${String.format(Locale.US, "%.1f", maxZoomRatio)}X"
+                statusText.text =
+                    "READY • DEVICE ZOOM UP TO ${String.format(Locale.US, "%.1f", maxZoomRatio)}X"
             }
+
             applyZoom(1f)
         } catch (error: Exception) {
             statusText.text = "This camera lens is not available"
@@ -328,6 +336,7 @@ class MainActivity : AppCompatActivity() {
             toast("Camera is still starting.")
             return
         }
+
         val name = "IMG_${timestamp()}.jpg"
         val values = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, name)
@@ -336,6 +345,7 @@ class MainActivity : AppCompatActivity() {
                 put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/100X Zoom Camera")
             }
         }
+
         val output = ImageCapture.OutputFileOptions.Builder(
             contentResolver,
             MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
@@ -351,6 +361,7 @@ class MainActivity : AppCompatActivity() {
                     captureButton.isEnabled = true
                     toast("Photo saved to Gallery.")
                 }
+
                 override fun onError(exception: ImageCaptureException) {
                     captureButton.isEnabled = true
                     toast("Photo failed: ${exception.message ?: "Unknown error"}")
@@ -373,6 +384,7 @@ class MainActivity : AppCompatActivity() {
             toast("Video camera is not ready.")
             return
         }
+
         val name = "VID_${timestamp()}.mp4"
         val values = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, name)
@@ -381,6 +393,7 @@ class MainActivity : AppCompatActivity() {
                 put(MediaStore.Video.Media.RELATIVE_PATH, "Movies/100X Zoom Camera")
             }
         }
+
         val output = MediaStoreOutputOptions.Builder(
             contentResolver,
             MediaStore.Video.Media.EXTERNAL_CONTENT_URI
